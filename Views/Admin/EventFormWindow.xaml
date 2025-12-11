@@ -1,0 +1,155 @@
+<Window x:Class="DoAn_QLCSV.Views.Admin.EventFormWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sự Kiện"
+        Height="650"
+        Width="600"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        
+        <TextBlock Grid.Row="0"
+                Text="Thông Tin Sự Kiện"
+                FontSize="20"
+                FontWeight="Bold"
+                Margin="0,0,0,20"/>
+
+        
+        <StackPanel Grid.Row="1"
+                Margin="0,0,0,10">
+            <TextBlock Text="Tiêu đề *"
+                    FontWeight="SemiBold"/>
+            <TextBox x:Name="txtTitle"
+                    Padding="5"
+                    Margin="0,5,0,0"/>
+        </StackPanel>
+
+        
+        <StackPanel Grid.Row="2"
+                Margin="0,0,0,10">
+            <TextBlock Text="Mô tả *"
+                    FontWeight="SemiBold"/>
+            <TextBox x:Name="txtDescription"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"
+                     Height="80"
+                     VerticalScrollBarVisibility="Auto"
+                     Padding="5"
+                     Margin="0,5,0,0"/>
+        </StackPanel>
+
+        
+        <StackPanel Grid.Row="3"
+                Margin="0,0,0,10">
+            <TextBlock Text="Ngày và giờ *"
+                    FontWeight="SemiBold"/>
+            <StackPanel Orientation="Horizontal"
+                    Margin="0,5,0,0">
+                <DatePicker x:Name="dpEventDate"
+                        Width="200"
+                        Padding="5"/>
+                <TextBlock Text="Giờ:"
+                        Margin="10,0,5,0"
+                        VerticalAlignment="Center"/>
+                <TextBox x:Name="txtEventTime"
+                        Width="100"
+                        Padding="5"
+                        Text="09:00"/>
+            </StackPanel>
+        </StackPanel>
+
+        
+        <StackPanel Grid.Row="4"
+                Margin="0,0,0,10">
+            <CheckBox x:Name="chkIsOnline"
+                    Content="Sự kiện trực tuyến"
+                      FontWeight="SemiBold"
+                      Checked="chkIsOnline_Changed"
+                      Unchecked="chkIsOnline_Changed"/>
+        </StackPanel>
+
+        
+        <StackPanel Grid.Row="5"
+                Margin="0,0,0,10"
+                x:Name="pnlLocation">
+            <TextBlock Text="Địa điểm *"
+                    FontWeight="SemiBold"/>
+            <TextBox x:Name="txtLocation"
+                    Padding="5"
+                    Margin="0,5,0,0"/>
+        </StackPanel>
+
+        
+        <StackPanel Grid.Row="6"
+                Margin="0,0,0,10"
+                x:Name="pnlMeetLink"
+                Visibility="Collapsed">
+            <TextBlock Text="Link họp *"
+                    FontWeight="SemiBold"/>
+            <TextBox x:Name="txtMeetLink"
+                    Padding="5"
+                    Margin="0,5,0,0"/>
+        </StackPanel>
+
+        
+        <StackPanel Grid.Row="7"
+                Margin="0,0,0,10">
+            <TextBlock Text="Số lượng tối đa"
+                    FontWeight="SemiBold"/>
+            <TextBox x:Name="txtMaxParticipants"
+                    Padding="5"
+                    Margin="0,5,0,0"
+                    Text="0"/>
+        </StackPanel>
+
+        
+        <StackPanel Grid.Row="8"
+                Margin="0,0,0,10">
+            <TextBlock Text="Ảnh thumbnail (URL)"
+                    FontWeight="SemiBold"/>
+            <TextBox x:Name="txtThumbnailUrl"
+                    Padding="5"
+                    Margin="0,5,0,0" TextChanged="txtThumbnailUrl_TextChanged"/>
+        </StackPanel>
+
+        
+        <Grid Grid.Row="9"/>
+
+        
+        <StackPanel Grid.Row="10"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right">
+            <Button x:Name="btnSave"
+                    Content="Lưu"
+                    Width="100"
+                    Height="35"
+                    Margin="0,0,10,0"
+                    Click="btnSave_Click"
+                    Background="#4CAF50"
+                    Foreground="White"
+                    FontWeight="SemiBold"/>
+            <Button x:Name="btnCancel"
+                    Content="Hủy"
+                    Width="100"
+                    Height="35"
+                    Click="btnCancel_Click"
+                    Background="#f44336"
+                    Foreground="White"
+                    FontWeight="SemiBold"/>
+        </StackPanel>
+    </Grid>
+</Window>

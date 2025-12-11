@@ -1,0 +1,181 @@
+﻿using System;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using DoAn_QLCSV.Services;
+
+namespace DoAn_QLCSV
+{
+    public partial class StudentProfile : UserControl
+    {
+        // Cờ cho phép chỉnh sửa
+        public bool AllowEditEmail { get; set; } = true;
+        public bool AllowEditWorkInfo { get; set; } = true;
+        public bool AllowEditSocials { get; set; } = true;
+
+        private AlumniDTO _currentProfile;
+        private bool _isEditMode = false;
+        private readonly AlumniService _alumniService;
+
+        public StudentProfile()
+        {
+            InitializeComponent();
+            _alumniService = new AlumniService();
+            this.Loaded += StudentProfile_Loaded;
+        }
+
+        private void StudentProfile_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadProfileData();
+            ToggleEditMode(false);
+        }
+
+        private async void LoadProfileData()
+        {
+            try
+            {
+                var response = await _alumniService.GetMyProfileAsync();
+
+                if (response.Success && response.Data != null)
+                {
+                    _currentProfile = response.Data;
+                    BindProfileToUI(_currentProfile);
+                }
+                else
+                {
+                    // Check if it's a 403 Forbidden error
+                    if (response.Errors != null && response.Errors.Any(e => e.Contains("403 Forbidden")))
+                    {
+                        MessageBox.Show("⛔ Tài khoản của bạn đang chờ duyệt\n\n" +
+                                        "Bạn chưa có quyền truy cập hồ sơ alumni.\n" +
+                                        "Vui lòng liên hệ admin để được kích hoạt tài khoản.",
+                                        "Chờ phê duyệt",
+                                        MessageBoxButton.OK,
+                                        MessageBoxImage.Warning);
+                    }
+                    else
+                    {
+                        MessageBox.Show(response.Message ?? "Không thể tải thông tin hồ sơ.",
+                                        "Lỗi",
+                                        MessageBoxButton.OK,
+                                        MessageBoxImage.Error);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}",
+                                "Lỗi",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+            }
+        }
+
+        private void BindProfileToUI(AlumniDTO profile)
+        {
+            // Core Info
+            txtMSSV.Text = profile.StudentId;
+            txtHoTen.Text = profile.FullName;
+            txtEmail.Text = profile.Email;
+
+            // Education
+            txtFaculty.Text = profile.FacultyName;
+            txtMajor.Text = profile.MajorName;
+            txtGradYear.Text = profile.GraduationYear.ToString();
+
+            // Work & Location
+            txtCompany.Text = profile.Company;
+            txtPosition.Text = profile.CurrentPosition;
+            txtIndustry.Text = profile.CompanyIndustry;
+            txtCity.Text = profile.City;
+            txtCountry.Text = profile.Country;
+
+            // Social & Bio
+            txtLinkedIn.Text = profile.LinkedinUrl;
+            txtFacebook.Text = profile.FacebookUrl;
+            txtBio.Text = profile.Bio;
+        }
+
+        private void ToggleEditMode(bool isEditable)
+        {
+            _isEditMode = isEditable;
+
+            // Các trường không bao giờ được sửa (Dữ liệu từ nhà trường)
+            txtMSSV.IsReadOnly = true;
+            txtHoTen.IsReadOnly = true;
+            txtFaculty.IsReadOnly = true;
+            txtMajor.IsReadOnly = true;
+            txtGradYear.IsReadOnly = true;
+
+            // Các trường cho phép sửa
+            txtEmail.IsReadOnly = !(isEditable && AllowEditEmail);
+
+            bool canEditWork = isEditable && AllowEditWorkInfo;
+            txtCompany.IsReadOnly = !canEditWork;
+            txtPosition.IsReadOnly = !canEditWork;
+            txtIndustry.IsReadOnly = !canEditWork;
+            txtCity.IsReadOnly = !canEditWork;
+            txtCountry.IsReadOnly = !canEditWork;
+
+            bool canEditSocial = isEditable && AllowEditSocials;
+            txtLinkedIn.IsReadOnly = !canEditSocial;
+            txtFacebook.IsReadOnly = !canEditSocial;
+            txtBio.IsReadOnly = !canEditSocial;
+
+            // Toggle Buttons
+            btnEdit.Visibility = isEditable ? Visibility.Collapsed : Visibility.Visible;
+            btnSave.Visibility = isEditable ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void btnEdit_Click(object sender, RoutedEventArgs e)
+        {
+            ToggleEditMode(true);
+        }
+
+        private async void btnSave_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtEmail.Text))
+            {
+                MessageBox.Show("Email không được để trống.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            // Update DTO từ UI
+            _currentProfile.Email = txtEmail.Text;
+            _currentProfile.Company = txtCompany.Text;
+            _currentProfile.CurrentPosition = txtPosition.Text;
+            _currentProfile.CompanyIndustry = txtIndustry.Text;
+            _currentProfile.City = txtCity.Text;
+            _currentProfile.Country = txtCountry.Text;
+            _currentProfile.LinkedinUrl = txtLinkedIn.Text;
+            _currentProfile.FacebookUrl = txtFacebook.Text;
+            _currentProfile.Bio = txtBio.Text;
+
+            // Gọi API PUT update profile
+            try
+            {
+                var response = await _alumniService.UpdateProfileAsync(_currentProfile);
+
+                if (response.Success)
+                {
+                    MessageBox.Show("Cập nhật hồ sơ thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                    ToggleEditMode(false);
+                }
+                else
+                {
+                    MessageBox.Show(response.Message ?? "Cập nhật thất bại.",
+                                    "Lỗi",
+                                    MessageBoxButton.OK,
+                                    MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi: {ex.Message}",
+                                "Lỗi",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+            }
+        }
+    }
+}
